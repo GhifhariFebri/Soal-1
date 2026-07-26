@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"content="width=device-width, initial-scale=1.0">
+    <title>Form Pendaftaran</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body class="min-h-screen bg-slate-100 flex items-center justify-center p-5">
+
+    <div
+        class="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl sm:p-8"
+    >
+        <h1
+            class="mb-7 text-center text-2xl font-bold text-slate-800"
+        >
+            Pendaftaran Pengguna
+        </h1>
+
+        <form id="registrationForm" novalidate>
+            <!-- Nama Lengkap -->
+            <div class="mb-5">
+                <label
+                    for="fullName"
+                    class="mb-2 block font-semibold text-slate-700"
+                >
+                    Nama Lengkap
+                </label>
+
+                <input
+                    type="text"
+                    id="fullName"
+                    name="fullName"
+                    placeholder="Masukkan nama lengkap"
+                    class="w-full rounded-lg border border-slate-300 px-4 py-3 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                >
+
+                <p
+                    class="mt-1 text-sm text-red-600"
+                    id="fullNameError"
+                ></p>
+            </div>
+
+            <!-- Email -->
+            <div class="mb-5">
+                <label
+                    for="email"
+                    class="mb-2 block font-semibold text-slate-700"
+                >
+                    Email
+                </label>
+
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="nama@email.com"
+                    class="w-full rounded-lg border border-slate-300 px-4 py-3 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                >
+
+                <p
+                    class="mt-1 text-sm text-red-600"
+                    id="emailError"
+                ></p>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-5">
+                <label
+                    for="password"
+                    class="mb-2 block font-semibold text-slate-700"
+                >
+                    Password
+                </label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Minimal 8 karakter"
+                    class="w-full rounded-lg border border-slate-300 px-4 py-3 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                >
+
+                <p
+                    class="mt-1 text-sm text-red-600"
+                    id="passwordError"
+                ></p>
+            </div>
+
+            <!-- Konfirmasi Password -->
+            <div class="mb-6">
+                <label
+                    for="confirmPassword"
+                    class="mb-2 block font-semibold text-slate-700"
+                >
+                    Konfirmasi Password
+                </label>
+
+                <input
+                    type="password"
+                    id="confirmPassword"
+                    name="confirmPassword"
+                    placeholder="Masukkan kembali password"
+                    class="w-full rounded-lg border border-slate-300 px-4 py-3 text-base outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-200"
+                >
+
+                <p
+                    class="mt-1 text-sm text-red-600"
+                    id="confirmPasswordError"
+                ></p>
+            </div>
+
+            <button
+                type="submit"
+                class="w-full rounded-lg bg-blue-600 px-4 py-3 font-bold text-white transition hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-200"
+            >
+                Daftar
+            </button>
+        </form>
+    </div>
+
+    <script>
+        const form = document.getElementById("registrationForm");
+
+        const inputs = {
+            fullName: document.getElementById("fullName"),
+            email: document.getElementById("email"),
+            password: document.getElementById("password"),
+            confirmPassword: document.getElementById(
+                "confirmPassword"
+            ),
+        };
+
+        function validateEmail(email) {
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            return emailPattern.test(email);
+        }
+
+        function showError(fieldName, message) {
+            const errorElement = document.getElementById(
+                `${fieldName}Error`
+            );
+
+            errorElement.textContent = message;
+
+            inputs[fieldName].classList.remove(
+                "border-slate-300",
+                "focus:border-blue-500",
+                "focus:ring-blue-200"
+            );
+
+            inputs[fieldName].classList.add(
+                "border-red-500",
+                "focus:border-red-500",
+                "focus:ring-red-200"
+            );
+        }
+
+        function clearError(fieldName) {
+            const errorElement = document.getElementById(
+                `${fieldName}Error`
+            );
+
+            errorElement.textContent = "";
+
+            inputs[fieldName].classList.remove(
+                "border-red-500",
+                "focus:border-red-500",
+                "focus:ring-red-200"
+            );
+
+            inputs[fieldName].classList.add(
+                "border-slate-300",
+                "focus:border-blue-500",
+                "focus:ring-blue-200"
+            );
+        }
+
+        function clearErrors() {
+            Object.keys(inputs).forEach((fieldName) => {
+                clearError(fieldName);
+            });
+        }
+
+        Object.keys(inputs).forEach((fieldName) => {
+            inputs[fieldName].addEventListener("input", () => {
+                clearError(fieldName);
+            });
+        });
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            clearErrors();
+
+            const fullName = inputs.fullName.value.trim();
+            const email = inputs.email.value.trim();
+            const password = inputs.password.value;
+            const confirmPassword = inputs.confirmPassword.value;
+
+            let isValid = true;
+
+            if (fullName === "") {
+                showError(
+                    "fullName",
+                    "Nama lengkap wajib diisi."
+                );
+
+                isValid = false;
+            } else if (fullName.length < 3) {
+                showError(
+                    "fullName",
+                    "Nama lengkap minimal terdiri dari 3 karakter."
+                );
+
+                isValid = false;
+            }
+
+            if (email === "") {
+                showError(
+                    "email",
+                    "Email wajib diisi."
+                );
+
+                isValid = false;
+            } else if (!validateEmail(email)) {
+                showError(
+                    "email",
+                    "Format email tidak valid."
+                );
+
+                isValid = false;
+            }
+
+            if (password === "") {
+                showError(
+                    "password",
+                    "Password wajib diisi."
+                );
+
+                isValid = false;
+            } else if (password.length < 8) {
+                showError(
+                    "password",
+                    "Password minimal terdiri dari 8 karakter."
+                );
+
+                isValid = false;
+            }
+
+            if (confirmPassword === "") {
+                showError(
+                    "confirmPassword",
+                    "Konfirmasi password wajib diisi."
+                );
+
+                isValid = false;
+            } else if (password !== confirmPassword) {
+                showError(
+                    "confirmPassword",
+                    "Konfirmasi password tidak cocok."
+                );
+
+                isValid = false;
+            }
+
+            if (!isValid) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Pendaftaran Gagal",
+                    text: "Silakan periksa kembali data yang Anda masukkan.",
+                    confirmButtonText: "Periksa Kembali",
+                    confirmButtonColor: "#2563eb",
+                });
+
+                return;
+            }
+
+            Swal.fire({
+                icon: "success",
+                title: "Pendaftaran Berhasil",
+                text: `Selamat, ${fullName}! Akun Anda berhasil didaftarkan.`,
+                confirmButtonText: "Selesai",
+                confirmButtonColor: "#2563eb",
+            }).then(() => {
+                form.reset();
+                clearErrors();
+            });
+        });
+    </script>
+</body>
+</html>
